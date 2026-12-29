@@ -73,3 +73,12 @@ plt.title("Prédit vs réel")
 plt.legend()
 plt.savefig(RACINE / "images" / "predit_vs_reel.png")
 plt.close()
+
+# 8. Tester un nouvel e-mail
+email = input("\nÉcris un e-mail en anglais : ")
+x_email = vect.transform([email]).toarray()
+p = sigmoid(x_email @ w + b)[0]
+print("Probabilité de spam :", round(p, 2))
+print("Résultat :", "SPAM" if p >= 0.5 else "non spam")
+
+
