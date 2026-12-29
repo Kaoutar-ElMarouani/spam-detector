@@ -1,38 +1,16 @@
 # Bibliothèques : calculs, données, graphiques et outils de machine learning
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, ConfusionMatrixDisplay
-from sklearn.model_selection import train_test_split
 
 from modele import sigmoid, descente_de_gradient
+from preparation import RACINE, preparer
 
-# Dossier principal du projet, pour trouver data/ et images/
-RACINE = Path(__file__).resolve().parent.parent
-
-# 1. Charger les e-mails
-data = pd.read_csv(RACINE / "data" / "enron_spam_data.zip")
-
-# 2. Nettoyer : texte = sujet + message ; spam = 1, non spam = 0
-data["texte"] = data["Subject"].fillna("") + " " + data["Message"].fillna("")
-data["spam"] = (data["Spam/Ham"] == "spam").astype(int)
-data = data.drop_duplicates(subset="texte")
-
-# 3. Séparer : 80 % pour apprendre, 20 % pour tester
-texte_train, texte_test, y_train, y_test = train_test_split(
-    data["texte"], data["spam"], test_size=0.2, random_state=0, stratify=data["spam"])
-
-# 4. Texte -> nombres : 500 mots, 1 si le mot est présent, 0 sinon
-vect = CountVectorizer(max_features=500, binary=True, stop_words="english")
-x_train = vect.fit_transform(texte_train).toarray()
-x_test = vect.transform(texte_test).toarray()
-
+# 1 à 4. Charger, nettoyer, séparer et transformer (voir preparation.py)
+vect, x_train, x_test, y_train, y_test = preparer()
 
 # 5. Entraîner le modèle
-w, b, couts = descente_de_gradient(x_train, y_train.to_numpy())
+w, b, couts = descente_de_gradient(x_train, y_train)
 
 # 6. Prédire et évaluer
 # Probabilité de spam pour chaque e-mail de test ; spam si elle atteint 0,5
